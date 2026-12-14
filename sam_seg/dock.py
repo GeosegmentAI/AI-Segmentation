@@ -8,12 +8,12 @@ from qgis.core import (QgsApplication, QgsCoordinateReferenceSystem, QgsCoordina
                        QgsUnitTypes, QgsVectorFileWriter, QgsVectorLayer, QgsWkbTypes)
 from qgis.gui import QgsMapLayerComboBox, QgsRubberBand
 from qgis.PyQt.QtCore import Qt, QUrl
-from qgis.PyQt.QtGui import QColor, QDesktopServices, QFont
+from qgis.PyQt.QtGui import QColor, QDesktopServices
 from qgis.PyQt.QtGui import QDoubleValidator
 from osgeo import ogr
 from qgis.PyQt.QtCore import QPoint, QRect, QTimer
-from qgis.PyQt.QtWidgets import (QFileDialog, QFrame, QSizePolicy, QCheckBox, QComboBox, QDockWidget, QSpinBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit,
-                                 QProgressBar, QPushButton, QSlider, QStackedWidget, QTabWidget, QToolButton, QVBoxLayout,
+from qgis.PyQt.QtWidgets import (QFileDialog, QFrame, QCheckBox, QComboBox, QDockWidget, QSpinBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit,
+                                 QProgressBar, QSlider, QStackedWidget, QTabWidget, QToolButton, QVBoxLayout,
                                  QWidget)
 
 from .api import Api, ApiError, AuthError, pricing_url
@@ -1331,8 +1331,8 @@ class SamSegDock(QDockWidget):
     def draw_points(self):
         self.pos_band.reset(QgsWkbTypes.PointGeometry)
         self.neg_band.reset(QgsWkbTypes.PointGeometry)
-        for pt, label in self.edit_points:
-            (self.pos_band if label else self.neg_band).addPoint(pt)
+        for pt, positive in self.edit_points:
+            (self.pos_band if positive else self.neg_band).addPoint(pt)
 
     def refine_edit(self):
         if self.edit_points:
@@ -1348,9 +1348,9 @@ class SamSegDock(QDockWidget):
         lyr, map_crs = self.result_layer, self.canvas.mapSettings().destinationCrs()
         poly = json.loads(to_crs(polygon, lyr.crs(), WGS84).asJson()) if polygon else None
         pts = []
-        for pt, label in points:
+        for pt, positive in points:
             w = to_crs(QgsGeometry.fromPointXY(pt), map_crs, WGS84).asPoint()
-            pts.append({"x": w.x(), "y": w.y(), "label": label})
+            pts.append({"x": w.x(), "y": w.y(), "label": positive})
         job_id, crs = self.job_id, lyr.crs()
 
         def finished(exc, result=None):
